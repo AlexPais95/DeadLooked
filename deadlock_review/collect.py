@@ -154,11 +154,12 @@ def fill(api: Api, target: int, min_badge: int, days: int, per_hour: int) -> Non
     summarize()
 
 
-def recompute(api: Api, per_hour: int) -> None:
+def recompute(api: Api, per_hour: int, heroes: set[str] | None = None) -> None:
     """Re-run the metrics on every collected match (after adding new measures).
+    With `heroes`, only matches with one of them are re-run and only those heroes' rows replaced.
     Cached replay queries are free; only new queries count against the budget."""
     rows = [json.loads(line) for line in RAW.read_text().splitlines() if line]
-    ids = list(dict.fromkeys(r["match_id"] for r in rows))
+    ids = list(dict.fromkeys(r["match_id"] for r in rows if heroes is None or r["hero"] in heroes))
     api.cached_only |= {"networth"}      # the 10 s souls aren't needed for the baseline measures
     throttle = Throttle(api, per_hour)
     out: dict[int, list[dict]] = {}
@@ -169,12 +170,16 @@ def recompute(api: Api, per_hour: int) -> None:
             print(f"[collect] {mid}: replay failed ({m.replay_error}), keeping old rows", flush=True)
             out[mid] = [r for r in rows if r["match_id"] == mid]
             continue
-        out[mid] = match_metrics(m)
+        new = match_metrics(m)
+        if heroes is not None:
+            fresh = {r["hero"]: r for r in new if r["hero"] in heroes}
+            new = [fresh.get(r["hero"], r) if r["hero"] in heroes else r for r in rows if r["match_id"] == mid]
+        out[mid] = new
         print(f"[collect] recomputed {i}/{len(ids)} (match {mid})", flush=True)
         tmp = RAW.with_suffix(".tmp")
         done = set(out)
         with tmp.open("w") as fh:
-            for mid2 in ids:
+            for mid2 in dict.fromkeys(r["match_id"] for r in rows):
                 for r in (out[mid2] if mid2 in done else [r for r in rows if r["match_id"] == mid2]):
                     fh.write(json.dumps(r) + "\n")
         tmp.replace(RAW)
@@ -220,6 +225,7 @@ def main(argv=None) -> int:
     ap.add_argument("--per-hour", type=int, default=150, help="replay queries per hour (API limit is 200)")
     ap.add_argument("--summarize", action="store_true", help="only rebuild summary.json")
     ap.add_argument("--recompute", action="store_true", help="re-run metrics on all collected matches")
+    ap.add_argument("--recompute-heroes", metavar="A,B", help="like --recompute, only for these heroes' rows")
     ap.add_argument("--fill", type=int, metavar="N", help="collect until every hero has N top-tier games")
     ap.add_argument("--cache", default=".cache")
     a = ap.parse_args(argv)
@@ -230,6 +236,9 @@ def main(argv=None) -> int:
         api = Api(a.cache, verbose=False)
         api.cached_only |= {"networth"}
         fill(api, a.fill, a.min_badge, a.days, a.per_hour)
+        return 0
+    if a.recompute_heroes:
+        recompute(Api(a.cache, verbose=False), a.per_hour, set(a.recompute_heroes.split(",")))
         return 0
     if a.recompute:
         recompute(Api(a.cache, verbose=False), a.per_hour)

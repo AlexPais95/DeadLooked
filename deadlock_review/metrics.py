@@ -17,6 +17,8 @@ from .rotations import in_scope, needed_metrics, rotation_metrics
 
 SPLIT_S = 1200   # 20:00: from here top-tier carries join ~95%+ of team fights
 
+ULT_WINDOW_S = 12  # seconds after a self-buff ultimate that count as using it
+
 # name -> (label, higher_is_better)
 METRICS = {
     "deaths_per10": ("Deaths per 10 min", False),
@@ -29,6 +31,8 @@ METRICS = {
     "fight_damage_late": ("Damage in fights vs expected, from 20:00", True),
     "ult_per10": ("Ultimates per 10 min (after unlock)", True),
     "ult_enemies_caught": ("Enemies caught per ultimate", True),
+    "ult_enemies_hit": ("Enemies damaged in the 12 s after each ultimate", True),
+    "ult_damage_per_ksoul": ("Damage in the 12 s after each ultimate, per 1,000 souls", True),
     "ult_allies_close": ("Allies within 15 m per ultimate", True),
     "ult_idle_s": ("Seconds ultimate sat ready before use (median)", False),
     "ally_distance_m": ("Distance to nearest ally (median, m)", False),
@@ -107,6 +111,16 @@ def player_metrics(m: Match, p: Player, fights=None, damage_rows=None) -> dict:
             close.append(sum(1 for a in allies if a[1] <= 15))
         if c["ult_kind"] != "self":  # a self-buff (e.g. empowered shots) hits at range: counting nearby enemies is wrong
             out["ult_enemies_caught"] = statistics.mean(caught)
+        elif m.pair_damage:
+            # self-buffs: what you did with it - enemies you damaged and how hard, scaled by your souls
+            hit, dmg = [], []
+            for t in casts:
+                per = {v: sum(x for s, x in secs.items() if t <= s <= t + ULT_WINDOW_S)
+                       for (a, v), secs in m.pair_damage.items() if a == p.slot}
+                hit.append(sum(1 for d in per.values() if d > 0))
+                dmg.append(sum(per.values()) / max(1.0, m.networth_at(p, t) / 1000))
+            out["ult_enemies_hit"] = statistics.mean(hit)
+            out["ult_damage_per_ksoul"] = statistics.mean(dmg)
         out["ult_allies_close"] = statistics.mean(close)
         idle = [c - a for (a, c) in ready if c in casts]
         out["ult_idle_s"] = _median(idle)
