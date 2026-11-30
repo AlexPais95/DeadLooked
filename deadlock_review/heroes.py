@@ -10,6 +10,10 @@ key_items          items whose timing matters most for this hero
 DEFAULT = {"ult_radius_m": 12, "ult_kind": "aoe", "escape_slot": None, "key_items": []}
 
 HEROES = {
+    "Venator": {
+        # the ultimate empowers your shots: a self-buff, not an area effect, so "enemies caught" is meaningless
+        "ult_kind": "self",
+    },
     "Dynamo": {
         "ult_radius_m": 10,
         "ult_kind": "aoe",
