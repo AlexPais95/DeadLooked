@@ -15,6 +15,7 @@ from .heroes import cfg
 from .match import Match, Player, dist_m
 from .rotations import in_scope, needed_metrics, rotation_metrics
 
+PRE_EVENT_S = 20  # seconds before a fight or objective that count as "something is about to happen"
 SPLIT_S = 1200   # 20:00: from here top-tier carries join ~95%+ of team fights
 
 ULT_WINDOW_S = 12  # seconds after a self-buff ultimate that count as using it
@@ -35,7 +36,8 @@ METRICS = {
     "ult_damage_per_ksoul": ("Damage in the 12 s after each ultimate, per 1,000 souls", True),
     "ult_allies_close": ("Allies within 15 m per ultimate", True),
     "ult_idle_s": ("Seconds ultimate sat ready before use (median)", False),
-    "ally_distance_m": ("Distance to nearest ally (median, m)", False),
+    "ally_distance_m": ("Distance to nearest ally, whole game (median, m)", None),
+    "ally_distance_pre_event_m": ("Distance to nearest ally in the 20 s before fights and objectives (median, m)", False),
     "souls_per_min_10": ("Souls per minute at 10:00", True),
     "souls_per_min_20": ("Souls per minute at 20:00", True),
     "lane_deaths": ("Deaths before 10:00", False),
@@ -136,6 +138,26 @@ def player_metrics(m: Match, p: Player, fights=None, damage_rows=None) -> dict:
         if ds:
             dists.append(min(ds))
     out["ally_distance_m"] = _median(dists)
+
+    # how close to teammates when something was about to happen: the 20 s before each team fight
+    # (first death) and each objective that fell, from 5:00. Farming alone on a quiet map doesn't count.
+    events = sorted({f.deaths[0][0] for f in fights} | {o["destroyed_time_s"] for o in m.objectives})
+    pre = []
+    for ev in events:
+        if ev < 300:
+            continue
+        ds = []
+        for t in range(int(ev) - PRE_EVENT_S, int(ev) + 1, 2):
+            me = p.at(t, tol=1)
+            if not me or not me[3]:
+                continue
+            others = [q.at(t, tol=1) for q in m.team(p.team) if q.slot != p.slot]
+            near = [dist_m(me, o) for o in others if o and o[3]]
+            if near:
+                ds.append(min(near))
+        if len(ds) >= 3:
+            pre.append(statistics.median(ds))
+    out["ally_distance_pre_event_m"] = _median(pre)
     out.update(rotation_metrics(m, p, fights))
     out.update(needed_metrics(m, p))
     return out
@@ -170,6 +192,8 @@ def compare_to_baseline(m: Match, p: Player, summary: dict, fights=None, damage_
     if not base:
         return []
     mine = player_metrics(m, p, fights, damage_rows)
+    from .measure_value import hero_spread, load_values
+    worth = load_values()
     out = []
     for key, (label, higher_better) in METRICS.items():
         b = base["metrics"].get(key)
@@ -181,6 +205,13 @@ def compare_to_baseline(m: Match, p: Player, summary: dict, fights=None, damage_
         equal = sum(1 for x in vals if x == v)
         pct = (below + equal / 2) / len(vals)
         better_than = None if higher_better is None else (pct if higher_better else 1 - pct)
+        mv = worth.get(key)
+        noise = higher_better is not None and mv is not None and not mv["judged"]
+        if noise:
+            better_than = None   # no clear link to winning in top-tier games: shown, not judged
+        sd = hero_spread(vals)
+        z = None if not sd or higher_better is None else (v - b["p50"]) / sd * (1 if higher_better else -1)
         out.append({"key": key, "label": label, "you": v, "p25": b["p25"], "p50": b["p50"], "p75": b["p75"],
-                    "n": b["n"], "better_than": better_than, "pct": pct})
+                    "n": b["n"], "better_than": better_than, "pct": pct, "noise": noise,
+                    "per_sd": mv["per_sd"] if mv else None, "z": z})
     return out

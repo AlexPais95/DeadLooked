@@ -182,7 +182,8 @@ def render(m: Match, fights: list[Fight], findings: list[Finding], focus_slots: 
         w(f"## How you compare with top-tier {p.hero} players")
         w("")
         w(f"Your numbers in this game next to recent {p.hero} games at Phantom+ (up to {n} games). "
-          "**Better than** = share of those games you beat on that measure; under 20% is flagged.")
+          "**Better than** = share of those games you beat on that measure; under 20% is flagged. "
+          "Only measures that go with winning in top-tier games (from the same game state) are judged.")
         if n < 15:
             w("")
             w(f"> Only {n} top-tier games collected so far - treat these as rough.")
@@ -192,7 +193,9 @@ def render(m: Match, fights: list[Fight], findings: list[Finding], focus_slots: 
         for r in brows:
             share = r["key"] in PERCENT_KEYS
             f = (lambda v: f"{v:.0%}") if share else (lambda v: f"{v:,.2f}" if abs(v) < 10 else f"{v:,.0f}")
-            if r["better_than"] is None:
+            if r.get("noise"):
+                cell = f"not judged (no clear link to winning): higher than {r['pct']:.0%} of them"
+            elif r["better_than"] is None:
                 cell = f"playstyle, not judged: higher than {r['pct']:.0%} of them"
             else:
                 flag = " ⚠" if r["better_than"] < 0.2 else (" ✅" if r["better_than"] >= 0.8 else "")

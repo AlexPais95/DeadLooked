@@ -75,7 +75,29 @@ per ultimate, seconds the ultimate sat ready, distance to the nearest ally, soul
 minute at 10 and 20 min, deaths before 10:00, and the rotation measures above. Lane changes
 and time out of lane are *style* measures: shown next to top-tier players but never flagged.
 After adding measures, `python -m deadlock_review.collect --recompute` re-runs them on every
-collected match (cached queries are free).
+collected match (cached queries are free); `--recompute-heroes A,B` only re-runs those heroes' rows.
+
+Self-buff ultimates (Venator, Holliday, Yamato, ...) are scored by what you hit in the 12 s after
+casting (enemies damaged, damage per 1,000 souls) instead of enemies within range of the cast.
+Distance to teammates is measured in the 20 s before each team fight and objective; the
+whole-game median is shown as playstyle only, since farming alone on a quiet map is fine.
+
+### Which measures are judged
+
+```bash
+python -m deadlock_review.measure_value
+```
+
+Checks every measure against winning in the baseline games, **from the same game state**: for
+each top-tier row, win above chance = result minus the team's win probability (trained model:
+soul lead, objectives, heroes alive) at the time the measure starts counting (0:00 for laning
+measures, 20:00 for "from 20:00" ones, 10:00 otherwise). The slope of win above chance per
+standard deviation of the measure (within the hero) says how much it matters; the error comes from
+a bootstrap over matches. Only measures that point the expected way and clear 2 standard errors are
+judged; the rest show as "not judged (no clear link to winning)". Flagged measures are ranked by
+their estimated cost: slope x how many standard deviations you were below the median, capped at
+15% win chance. Results go to `baselines/measure_value.json`. Part of what a whole-game measure picks
+up is still the lead a team builds after the control time, so treat the sizes as upper bounds.
 
 ## Item value above expectation (first step towards v3)
 

@@ -1,0 +1,249 @@
+{
+ "rows": 2496,
+ "matches": 208,
+ "measures": {
+  "deaths_per10": {
+   "label": "Deaths per 10 min",
+   "per_sd": 0.1505902228904662,
+   "se": 0.01117572442635196,
+   "n": 2496,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "lower"
+  },
+  "isolated_death_share": {
+   "label": "Deaths with no ally within 30 m",
+   "per_sd": -0.02089543686165492,
+   "se": 0.009721391764284102,
+   "n": 2407,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "lower"
+  },
+  "fight_presence": {
+   "label": "Team fights attended (when alive)",
+   "per_sd": 0.024341681578689087,
+   "se": 0.007607309621041898,
+   "n": 2486,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "fight_presence_early": {
+   "label": "Team fights attended before 20:00",
+   "per_sd": -0.005306873965177214,
+   "se": 0.009115229352820628,
+   "n": 2446,
+   "control_s": 0,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "fight_presence_late": {
+   "label": "Team fights attended from 20:00",
+   "per_sd": 0.03290824823391523,
+   "se": 0.008729324222583129,
+   "n": 2128,
+   "control_s": 1200,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "fight_damage_ratio": {
+   "label": "Damage in fights vs expected (median)",
+   "per_sd": -0.0010165511141990758,
+   "se": 0.00591059775463175,
+   "n": 2496,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "fight_damage_early": {
+   "label": "Damage in fights vs expected, before 20:00",
+   "per_sd": -0.002660973037701727,
+   "se": 0.006156692548299199,
+   "n": 2466,
+   "control_s": 0,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "fight_damage_late": {
+   "label": "Damage in fights vs expected, from 20:00",
+   "per_sd": 0.0064591936537903415,
+   "se": 0.004071826433221674,
+   "n": 2393,
+   "control_s": 1200,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "ult_per10": {
+   "label": "Ultimates per 10 min (after unlock)",
+   "per_sd": 0.015440259778747707,
+   "se": 0.016203376340104245,
+   "n": 2445,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "ult_enemies_caught": {
+   "label": "Enemies caught per ultimate",
+   "per_sd": -0.04537918977057231,
+   "se": 0.011359996102259661,
+   "n": 2054,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "ult_enemies_hit": {
+   "label": "Enemies damaged in the 12 s after each ultimate",
+   "per_sd": -0.0014974859295690643,
+   "se": 0.024755218549375433,
+   "n": 391,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "ult_damage_per_ksoul": {
+   "label": "Damage in the 12 s after each ultimate, per 1,000 souls",
+   "per_sd": -1.1425849988165435e-05,
+   "se": 0.021766317967676873,
+   "n": 391,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "ult_allies_close": {
+   "label": "Allies within 15 m per ultimate",
+   "per_sd": 0.08370628062316587,
+   "se": 0.010961372097203452,
+   "n": 2445,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "ult_idle_s": {
+   "label": "Seconds ultimate sat ready before use (median)",
+   "per_sd": 0.009185392089620005,
+   "se": 0.006302205503535471,
+   "n": 2444,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "lower"
+  },
+  "ally_distance_m": {
+   "label": "Distance to nearest ally, whole game (median, m)",
+   "per_sd": -0.07816376595797223,
+   "se": 0.009253040579941212,
+   "n": 2496,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": null
+  },
+  "ally_distance_pre_event_m": {
+   "label": "Distance to nearest ally in the 20 s before fights and objectives (median, m)",
+   "per_sd": 0.0535811848335458,
+   "se": 0.008439019458605281,
+   "n": 2496,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "lower"
+  },
+  "souls_per_min_10": {
+   "label": "Souls per minute at 10:00",
+   "per_sd": 0.03049608906937857,
+   "se": 0.011277074707381159,
+   "n": 2496,
+   "control_s": 0,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "souls_per_min_20": {
+   "label": "Souls per minute at 20:00",
+   "per_sd": 0.0663611454196221,
+   "se": 0.01047717301270169,
+   "n": 2496,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "lane_deaths": {
+   "label": "Deaths before 10:00",
+   "per_sd": 0.02341460918092738,
+   "se": 0.008690202509883274,
+   "n": 2496,
+   "control_s": 0,
+   "judged": true,
+   "expected_direction": "lower"
+  },
+  "needed_present": {
+   "label": "Where you were needed: at the fight/objective",
+   "per_sd": 0.03953478187239695,
+   "se": 0.007931237965373776,
+   "n": 2496,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "needed_farming": {
+   "label": "Where you were needed: farming 100 m+ away",
+   "per_sd": 0.015401634912252476,
+   "se": 0.007653951288722262,
+   "n": 2496,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "lower"
+  },
+  "fight_arrival_s": {
+   "label": "Seconds to reach fights you rotated to (median)",
+   "per_sd": 0.002184031759910656,
+   "se": 0.00988396325039693,
+   "n": 2192,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "lower"
+  },
+  "objectives_defended": {
+   "label": "Own objectives lost: you were there",
+   "per_sd": -0.08828879344986801,
+   "se": 0.014027860899532205,
+   "n": 2494,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "objectives_taken_present": {
+   "label": "Enemy objectives taken: you were there",
+   "per_sd": 0.06059183822274521,
+   "se": 0.013686017970568093,
+   "n": 2494,
+   "control_s": 600,
+   "judged": true,
+   "expected_direction": "higher"
+  },
+  "lane_ganks": {
+   "label": "Kills in other lanes before 10:00",
+   "per_sd": 0.009790917839424054,
+   "se": 0.00778602124193973,
+   "n": 2496,
+   "control_s": 0,
+   "judged": false,
+   "expected_direction": "higher"
+  },
+  "lane_time_away": {
+   "label": "Laning phase spent outside your lane",
+   "per_sd": 8.512177803140294e-05,
+   "se": 0.00909454960550477,
+   "n": 2496,
+   "control_s": 0,
+   "judged": false,
+   "expected_direction": null
+  },
+  "lane_changes_per10": {
+   "label": "Lane changes per 10 min after 10:00",
+   "per_sd": -0.021373428709667682,
+   "se": 0.009850712531232611,
+   "n": 2496,
+   "control_s": 600,
+   "judged": false,
+   "expected_direction": null
+  }
+ }
+}

@@ -19,6 +19,9 @@ def _fmt(v: float) -> str:
     return f"{v:.0%}" if 0 <= v <= 1 and not float(v).is_integer() else f"{v:,.1f}"
 
 
+MAX_MEASURE_COST = 0.15  # cap on the estimated cost of one weak measure
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="deadlock_review", description="Find the biggest mistakes in a Deadlock match.")
     ap.add_argument("match_id", type=int)
@@ -69,9 +72,16 @@ def main(argv=None) -> int:
             for r in rows:
                 if r["better_than"] is not None and r["better_than"] < 0.2 and r["n"] >= 15:
                     p = m.players[s]
-                    findings.append(Finding(s, p.team, 0, "below_baseline", 1.5,
-                                            f"{r['label']}: {_fmt(r['you'])} - worse than {1 - r['better_than']:.0%} "
-                                            f"of top-tier {p.hero} games (their median {_fmt(r['p50'])})"))
+                    f = Finding(s, p.team, 0, "below_baseline", 1.5,
+                                f"{r['label']}: {_fmt(r['you'])} - worse than {1 - r['better_than']:.0%} "
+                                f"of top-tier {p.hero} games (their median {_fmt(r['p50'])})")
+                    if r.get("per_sd") is not None and r.get("z") is not None and r["z"] < 0:
+                        # weight by how much this measure goes with winning (measure_value.py)
+                        f.wpa = max(-MAX_MEASURE_COST, r["per_sd"] * max(r["z"], -3.0))
+                        f.wpa_how = (f"estimated: in top-tier games, each standard deviation worse on this measure "
+                                     f"goes with {100 * r['per_sd']:.1f}% lower win chance from the same game state")
+                        f.detail = f.wpa_how[0].upper() + f.wpa_how[1:] + "."
+                    findings.append(f)
     md = render(m, fights, findings, focus, extras)
     out = Path(a.out or f"reports/{a.match_id}.md")
     out.parent.mkdir(parents=True, exist_ok=True)

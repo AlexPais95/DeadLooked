@@ -22,7 +22,7 @@ GROUPS = [
                    "objectives_taken_present", "lane_changes_per10"]),
     ("Fighting", ["fight_presence_early", "fight_presence_late", "fight_damage_early", "fight_damage_late",
                   "deaths_per10", "isolated_death_share",
-                  "ally_distance_m"]),
+                  "ally_distance_pre_event_m", "ally_distance_m"]),
     ("Ultimate", ["ult_per10", "ult_enemies_caught", "ult_enemies_hit", "ult_damage_per_ksoul", "ult_allies_close", "ult_idle_s"]),
     ("Laning & farm", ["lane_deaths", "souls_per_min_10", "souls_per_min_20", "lane_ganks", "lane_time_away"]),
 ]
@@ -541,7 +541,8 @@ def _comparison(rows: list[dict], hero: str) -> str:
                 pill, col = f'<span class="pill mid">better than {bt:.0%}</span>', "var(--brass)"
             out.append(
                 f'<div class="cmp-row"><div class="lab">{E(r["label"])}'
-                + (f'<small class="explain">{E(STYLE_NOTES.get(r["key"], ""))} Playstyle: no right or wrong value, shown for comparison.</small>' if style else "")
+                + (f'<small class="explain">Not judged: in top-tier games this measure shows no clear link to winning from the same game state.</small>' if r.get("noise")
+                   else f'<small class="explain">{E(STYLE_NOTES.get(r["key"], ""))} Playstyle: no right or wrong value, shown for comparison.</small>' if style else "")
                 + f'<small>top-tier median {_fmt_val(r["key"], r["p50"])}'
                 f' · middle half {_fmt_val(r["key"], r["p25"])}–{_fmt_val(r["key"], r["p75"])}</small></div>'
                 f'<div class="you">{_fmt_val(r["key"], r["you"])}</div>'
