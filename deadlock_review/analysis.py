@@ -7,6 +7,7 @@ win-probability model can replace `impact` later without changing the rules.
 
 from __future__ import annotations
 
+import statistics
 from dataclasses import dataclass, field
 
 from .heroes import cfg
@@ -43,6 +44,38 @@ def rank_key(f: "Finding") -> float:
     """Sort key: biggest cost first for mistakes, biggest gain first for plays."""
     v = f.wpa if f.wpa is not None else (f.impact if f.good else -f.impact) * 0.01
     return -v if f.good else v
+
+
+FOLLOW_M = 60          # a teammate this close could have joined a dive
+FOLLOW_HP = 0.6        # ...if they had at least this share of their health
+
+
+def _unsupported_trade(m: Match, p: Player, t: float):
+    """You got a kill and died within seconds, alone, while a healthy teammate was close enough to join
+    and stayed out. Returns (victim heroes, teammate, distance m, teammate HP share) or None."""
+    victims = [q.hero for q in m.players.values() if q.team != p.team
+               for d in q.deaths if d.killer_slot == p.slot and t - 10 <= d.t <= t + 2]
+    if not victims:
+        return None
+    best = None
+    for q in m.team(p.team):
+        if q.slot == p.slot or not q.alive_at(t):
+            continue
+        dists = []
+        for u in range(int(t) - 4, int(t) + 1):     # the last seconds before the death
+            a, b = p.at(u, tol=1), q.at(u, tol=1)
+            if a and b and a[3] and b[3]:
+                dists.append(dist_m(a, b))
+        if not dists or min(dists) <= ISOLATED_M or max(dists) > FOLLOW_M + 20:
+            continue
+        now = q.at(int(t) - 3, tol=2)
+        top = max((s[2] for u, s in q.track.items() if u <= t), default=0)
+        if not now or not top or now[2] / top < FOLLOW_HP:
+            continue
+        d = statistics.median(dists)
+        if d <= FOLLOW_M and (best is None or d < best[2]):
+            best = (victims, q, d, now[2] / top)
+    return best
 
 
 def _died(q: Player, t0: float, t1: float) -> bool:
@@ -347,8 +380,21 @@ def analyze(m: Match, focus_slots: set[int], benchmarks: dict | None = None):
                     title += f" (killed during {killer.hero}'s {k_ult.name}, cast at {fmt_t(k_ult.t)})"
                     impact += 0.5
                     extra.append(f"keep track of {killer.hero}'s ultimate - stay out of its range while it's ready")
+                trade = _unsupported_trade(m, p, d.t) if not near_allies else None
                 if k_ult and not enemies:
                     pass  # ultimates like Hotel Guest move you; positions aren't meaningful here
+                elif trade:
+                    victims, ally, dist, hp = trade
+                    kind = "unsupported_trade"
+                    title += (f" right after killing {', '.join(victims)} - probable miscommunication: "
+                              f"{ally.hero} ({hp:.0%} HP) was {dist:.0f} m away and didn't follow")
+                    extra.append(f"enemies nearby: {', '.join(e[0].hero for e in enemies) or 'none visible'}")
+                    extra.append("a dive that trades well needs the closest teammate with you - call it before going in, "
+                                 "or check they're coming")
+                    findings.append(Finding(ally.slot, ally.team, d.t, "didnt_follow", 2.0,
+                                            f"Didn't follow {p.hero}'s dive at {fmt_t(d.t)} - probable miscommunication",
+                                            f"{hp:.0%} HP and {dist:.0f} m away; {p.hero} killed {', '.join(victims)} "
+                                            f"and died alone"))
                 elif not near_allies:
                     kind, impact = "isolated_death", impact + 1.5
                     title += f" with no ally within {ISOLATED_M} m"

@@ -179,7 +179,7 @@ def apply(m: Match, fights, findings, focus_slots) -> MatchWP | None:
 
     measured = []
     claimed: dict = {}     # event key -> title of the finding that already counts it
-    order = {"death": 0, "isolated_death": 0, "outnumbered_death": 0, "objective_taken": 1, "missed_defense": 1,
+    order = {"death": 0, "isolated_death": 0, "outnumbered_death": 0, "unsupported_trade": 0, "objective_taken": 1, "missed_defense": 1,
              "good_ult": 2, "ult_no_followup": 2, "ult_weak": 2, "multi_kill": 3}
 
     def take(keys, f):
@@ -197,7 +197,7 @@ def apply(m: Match, fights, findings, focus_slots) -> MatchWP | None:
         p = m.players.get(f.slot)
         team, kind, t = p.team, f.kind, f.t
         val, how = None, ""
-        if kind in ("death", "isolated_death", "outnumbered_death"):
+        if kind in ("death", "isolated_death", "outnumbered_death", "unsupported_trade"):
             key = c.death(p.slot, t)
             if key:
                 take([key], f)
